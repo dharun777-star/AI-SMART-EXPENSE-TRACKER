@@ -1,0 +1,22 @@
+# Build & IDE
+target/
+backend/target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Environment & Secrets
+.env
+*.env.local
+application-local.properties
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

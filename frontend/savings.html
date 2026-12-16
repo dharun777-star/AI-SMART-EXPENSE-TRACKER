@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Savings, Budgets &amp; Subscriptions — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Savings Challenges Section -->
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+          <div>
+            <h2 style="margin:0;">Smart Savings Challenges</h2>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;">Set target goals, track animated progress, and take on daily challenges.</p>
+          </div>
+          <button id="openGoalModalBtn" class="btn btn-primary">+ New Savings Goal</button>
+        </div>
+
+        <section class="grid-main-aside" style="margin-bottom:24px;">
+          <div id="savingsGoalsGrid" class="grid-2" style="align-content:start;">
+            <div class="card"><div class="skeleton" style="height:120px;"></div></div>
+            <div class="card"><div class="skeleton" style="height:120px;"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">💡 Daily Challenges &amp; Suggestions</h3>
+                <p class="card-subtitle">Tailored to your real spending</p>
+              </div>
+              <button id="refreshChallengeBtn" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+            <div id="savingsSuggestionsBox" style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem;color:var(--text-secondary);">
+              Loading personalized savings suggestions...
+            </div>
+          </div>
+        </section>
+
+        <!-- Monthly Budgets Section -->
+        <section class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Monthly Budget Limits</h3>
+              <p class="card-subtitle">Set overall or category-specific monthly limits in ₹</p>
+            </div>
+            <button id="openBudgetModalBtn" class="btn btn-secondary btn-sm">+ Set Budget</button>
+          </div>
+          <div id="budgetsList" class="grid-3">
+            <div class="skeleton" style="height:90px;"></div>
+          </div>
+        </section>
+
+        <!-- Subscription Leak Detector Section -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🔁 Subscription Leak Detector</h3>
+              <p class="card-subtitle">Recurring charges detected from your transaction history (confirm or dismiss — never auto-cancelled)</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="monthlySubCostBadge" class="badge badge-purple">Est. ₹0 / mo</span>
+              <button id="scanSubsBtn" class="btn btn-primary btn-sm">Detect Subscriptions</button>
+            </div>
+          </div>
+          <div id="subscriptionsList" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="color:var(--text-secondary);font-size:0.88rem;">Scanning transaction patterns...</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Savings Goal Modal -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0;">New Savings Challenge</h3>
+        <button type="button" class="icon-btn" id="closeGoalModalBtn">&times;</button>
+      </div>
+      <form id="goalForm">
+        <div class="form-group">
+          <label class="form-label" for="gTitle">Goal Title</label>
+          <input class="form-control" id="gTitle" type="text" required placeholder="e.g. Emergency Fund, New Laptop"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="gTarget">Target Amount (₹)</label>
+            <input class="form-control" id="gTarget" type="number" min="1" step="1" required placeholder="5000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gCurrent">Starting Savings (₹)</label>
+            <input class="form-control" id="gCurrent" type="number" min="0" step="1" value="0"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="gDate">Target Date</label>
+          <input class="form-control" id="gDate" type="date" required/>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Savings Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Contribution Modal -->
+  <div class="modal-backdrop" id="contribModal">
+    <div class="modal-dialog" style="max-width:400px;">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="contribTitle">Add Savings Contribution</h3>
+        <button type="button" class="icon-btn" id="closeContribModalBtn">&times;</button>
+      </div>
+      <form id="contribForm">
+        <input type="hidden" id="contribGoalId"/>
+        <div class="form-group">
+          <label class="form-label" for="contribAmount">Amount to Add (₹)</label>
+          <input class="form-control" id="contribAmount" type="number" min="1" step="1" required placeholder="500"/>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update Savings Progress</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Set Budget Modal -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 style="margin:0;">Set Monthly Budget</h3>
+        <button type="button" class="icon-btn" id="closeBudgetModalBtn">&times;</button>
+      </div>
+      <form id="budgetForm">
+        <div class="form-group">
+          <label class="form-label" for="bCategory">Scope / Category</label>
+          <select class="form-control" id="bCategory" required>
+            <option value="OVERALL">OVERALL (Total Monthly Budget)</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Bills">Bills</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bLimit">Monthly Limit (₹)</label>
+          <input class="form-control" id="bLimit" type="number" min="1" step="1" required placeholder="10000"/>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Budget</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/savings.js"></script>
+</body>
+</html>

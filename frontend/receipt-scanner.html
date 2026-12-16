@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Receipt Scanner — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div style="margin-bottom:20px;">
+          <h2 style="margin:0;">AI Receipt Scanner</h2>
+          <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;">Upload or capture a receipt. OCR extracts text, AI identifies fields, and nothing is saved until you confirm.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Upload & OCR Step -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">1. Upload or Capture Receipt</h3>
+                <p class="card-subtitle">Supports JPG, PNG, WebP receipts</p>
+              </div>
+              <span id="ocrStatusBadge" class="badge badge-info">Ready</span>
+            </div>
+
+            <div style="border:2px dashed var(--border-strong);border-radius:16px;padding:24px;text-align:center;background:var(--bg-hover);margin-bottom:16px;">
+              <input type="file" id="receiptFileInput" accept="image/*" capture="environment" style="display:none;"/>
+              <div style="font-size:2rem;margin-bottom:8px;">🧾</div>
+              <p style="margin:0 0 12px;color:var(--text-secondary);font-size:0.9rem;">Choose a receipt photo or take one with your camera</p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="chooseReceiptBtn" class="btn btn-secondary">Select Receipt Image</button>
+                <button type="button" id="scanReceiptBtn" class="btn btn-primary" disabled>Extract &amp; Analyze</button>
+              </div>
+            </div>
+
+            <div id="previewContainer" style="display:none;margin-bottom:14px;">
+              <img id="receiptPreviewImg" alt="Receipt Preview" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:#000;"/>
+            </div>
+
+            <div id="ocrProgressWrap" style="display:none;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;">
+                <span id="ocrProgressLabel">Running OCR...</span>
+                <span id="ocrProgressPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="ocrProgressBar" class="progress-fill" style="width:0%;"></div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rawOcrText">Extracted OCR Text (Editable before AI re-parse)</label>
+              <textarea class="form-control" id="rawOcrText" rows="5" placeholder="OCR text will appear here after scanning..."></textarea>
+            </div>
+          </section>
+
+          <!-- Confirmation Form -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">2. Review &amp; Confirm Details</h3>
+                <p class="card-subtitle">Verify extracted values before saving to MySQL</p>
+              </div>
+              <span id="confidenceBadge" class="badge badge-warning">Awaiting Scan</span>
+            </div>
+
+            <div id="ocrUncertaintyAlert" style="display:none;padding:12px;border-radius:10px;background:var(--warning-bg);border:1px solid rgba(245,158,11,0.35);color:var(--warning);font-size:0.84rem;margin-bottom:14px;"></div>
+
+            <form id="confirmReceiptForm">
+              <div class="form-group">
+                <label class="form-label" for="recMerchant">Shop / Merchant Name</label>
+                <input class="form-control" id="recMerchant" type="text" required maxlength="120" placeholder="e.g. Cafe Coffee Day"/>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="recAmount">Total Amount (₹)</label>
+                  <input class="form-control" id="recAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="recDate">Receipt Date</label>
+                  <input class="form-control" id="recDate" type="date" required/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="recCategory">Category</label>
+                  <select class="form-control" id="recCategory" required>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Education">Education</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="recEmotion">Why did you make this purchase?</label>
+                  <select class="form-control" id="recEmotion">
+                    <option value="">Not specified</option>
+                    <option value="NEED">Need</option>
+                    <option value="WANT">Want</option>
+                    <option value="EMERGENCY">Emergency</option>
+                    <option value="IMPULSE">Impulse purchase</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="recDescription">Description / Notes</label>
+                <input class="form-control" id="recDescription" type="text" maxlength="255" placeholder="Confirmed receipt expense"/>
+              </div>
+
+              <button type="submit" id="confirmSaveReceiptBtn" class="btn btn-primary" style="width:100%;">
+                Confirm &amp; Save Transaction
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/receipt-scanner.js"></script>
+</body>
+</html>

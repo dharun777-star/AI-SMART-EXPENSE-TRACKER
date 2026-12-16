@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Header Action Bar -->
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;">
+          <div>
+            <h2 style="margin:0;font-size:1.35rem;" id="welcomeHeading">Financial Overview</h2>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;" id="currentPeriodLabel">Live insights from your database</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="receipt-scanner.html" class="btn btn-secondary">📸 Scan Receipt</a>
+            <button id="quickAddBtn" class="btn btn-primary">+ Add Transaction</button>
+          </div>
+        </div>
+
+        <!-- Top 4 KPI Cards -->
+        <section class="grid-4" style="margin-bottom:20px;">
+          <div class="card stat-card card-hover">
+            <div class="stat-label">Monthly Income</div>
+            <div class="stat-value" id="kpiIncome" style="color:var(--success);">₹0</div>
+            <div class="stat-meta" id="kpiIncomeMeta">This month's recorded inflows</div>
+          </div>
+          <div class="card stat-card card-hover">
+            <div class="stat-label">Monthly Expenses</div>
+            <div class="stat-value" id="kpiExpense" style="color:#f472b6;">₹0</div>
+            <div class="stat-meta" id="kpiExpenseMeta">This month's recorded outflows</div>
+          </div>
+          <div class="card stat-card card-hover">
+            <div class="stat-label">Remaining Balance</div>
+            <div class="stat-value" id="kpiBalance">₹0</div>
+            <div class="stat-meta" id="kpiBalanceMeta">Income minus expenses</div>
+          </div>
+          <div class="card stat-card card-hover">
+            <div class="stat-label">Total Savings</div>
+            <div class="stat-value" id="kpiSavings" style="color:var(--accent-cyan);">₹0</div>
+            <div class="stat-meta" id="kpiSavingsMeta">Across active savings goals</div>
+          </div>
+        </section>
+
+        <!-- Budget Progress + Financial Health Score -->
+        <section class="grid-main-aside" style="margin-bottom:20px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Monthly Budget Progress</h3>
+                <p class="card-subtitle" id="budgetSubtitle">Loading budget status...</p>
+              </div>
+              <a href="savings.html" class="btn btn-secondary btn-sm">Manage Budget</a>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+              <strong id="budgetUsedText" style="font-size:1.15rem;">₹0 spent</strong>
+              <span id="budgetPctBadge" class="badge badge-info">0%</span>
+            </div>
+            <div class="progress-track" style="height:14px;">
+              <div id="budgetProgressBar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:0.82rem;color:var(--text-secondary);">
+              <span id="budgetLimitText">Limit: ₹0</span>
+              <span id="budgetRemainingText">Remaining: ₹0</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">AI Financial Health Score</h3>
+                <p class="card-subtitle">Habit indicator — not an official credit score</p>
+              </div>
+              <span id="healthScoreBadge" class="badge badge-purple">-- / 100</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:18px;">
+              <div style="min-width:86px;height:86px;border-radius:50%;border:6px solid var(--accent-primary);display:grid;place-items:center;font-size:1.45rem;font-weight:800;" id="healthScoreCircle">--</div>
+              <div id="healthFactorsList" style="flex:1;font-size:0.82rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:4px;">
+                Loading score breakdown...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Row 1: Weekly/Monthly Trend + Category Breakdown -->
+        <section class="grid-main-aside" style="margin-bottom:20px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Spending Trend</h3>
+                <p class="card-subtitle">Weekly &amp; monthly expense flow</p>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-secondary btn-sm trend-toggle active" data-range="weekly">Weekly</button>
+                <button class="btn btn-secondary btn-sm trend-toggle" data-range="monthly">Monthly</button>
+              </div>
+            </div>
+            <div style="height:270px;position:relative;">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Category Breakdown</h3>
+                <p class="card-subtitle">Current month expenses by category</p>
+              </div>
+            </div>
+            <div style="height:270px;position:relative;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Future Expense Predictor + Recent Transactions -->
+        <section class="grid-main-aside" style="margin-bottom:20px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">AI Future Expense Predictor</h3>
+                <p class="card-subtitle">Statistical &amp; AI estimates — not guaranteed outcomes</p>
+              </div>
+              <span id="predictorTrendBadge" class="badge badge-info">Analyzing</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div style="padding:12px;border-radius:12px;background:var(--bg-hover);">
+                <div style="font-size:0.76rem;color:var(--text-secondary);">Estimated Month-End Spend</div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:4px;" id="predMonthEnd">₹0</div>
+              </div>
+              <div style="padding:12px;border-radius:12px;background:var(--bg-hover);">
+                <div style="font-size:0.76rem;color:var(--text-secondary);">Expected Remaining Balance</div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:4px;" id="predBalance">₹0</div>
+              </div>
+              <div style="padding:12px;border-radius:12px;background:var(--bg-hover);">
+                <div style="font-size:0.76rem;color:var(--text-secondary);">Highest Spend Category</div>
+                <div style="font-size:1.05rem;font-weight:700;margin-top:4px;" id="predTopCat">—</div>
+              </div>
+            </div>
+            <div style="height:210px;position:relative;">
+              <canvas id="predictionChart"></canvas>
+            </div>
+            <div id="predictorAlertBox" style="margin-top:12px;font-size:0.84rem;color:var(--text-secondary);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent Transactions</h3>
+                <p class="card-subtitle">Latest activity</p>
+              </div>
+              <a href="transactions.html" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            <div id="recentTxList" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="skeleton" style="height:52px;"></div>
+              <div class="skeleton" style="height:52px;"></div>
+              <div class="skeleton" style="height:52px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Add Transaction Modal -->
+  <div class="modal-backdrop" id="quickTxModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0;">Add Transaction</h3>
+        <button type="button" class="icon-btn" id="closeQuickTxBtn">&times;</button>
+      </div>
+      <form id="quickTxForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="txType">Type</label>
+            <select class="form-control" id="txType" required>
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txAmount">Amount (₹)</label>
+            <input class="form-control" id="txAmount" type="number" min="0.01" step="0.01" required placeholder="250.00"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="txCategory">Category</label>
+            <select class="form-control" id="txCategory" required>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Bills">Bills</option>
+              <option value="Other">Other</option>
+              <option value="Salary / Allowance">Salary / Allowance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txDate">Date</label>
+            <input class="form-control" id="txDate" type="date" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txMerchant">Merchant / Source</label>
+          <input class="form-control" id="txMerchant" type="text" maxlength="120" placeholder="e.g. Zomato, Metro, Scholarship"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txDescription">Description</label>
+          <input class="form-control" id="txDescription" type="text" maxlength="255" placeholder="Optional note about this transaction"/>
+        </div>
+        <div class="form-group" id="emotionGroup">
+          <label class="form-label" for="txEmotion">Why did you make this purchase? (Optional)</label>
+          <select class="form-control" id="txEmotion">
+            <option value="">Skip / Not specified</option>
+            <option value="NEED">Need (Essential)</option>
+            <option value="WANT">Want (Planned treat)</option>
+            <option value="EMERGENCY">Emergency</option>
+            <option value="IMPULSE">Impulse purchase</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+          <input type="checkbox" id="txRecurring"/> Mark as recurring / subscription payment
+        </label>
+        <button type="submit" id="saveQuickTxBtn" class="btn btn-primary" style="width:100%;">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

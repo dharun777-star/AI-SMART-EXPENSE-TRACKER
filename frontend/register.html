@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:520px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <a href="index.html" style="display:flex;align-items:center;gap:10px;">
+          <img src="assets/logo.svg" alt="SpendSense AI" width="36" height="36"/>
+          <div>
+            <div class="brand-title">SpendSense AI</div>
+            <div class="brand-sub">Start smarter spending</div>
+          </div>
+        </a>
+        <button id="authThemeBtn" class="icon-btn" type="button" title="Toggle theme">☀️</button>
+      </div>
+
+      <h1 style="font-size:1.45rem;margin:0 0 6px;">Create your SpendSense account</h1>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 20px;">Your financial data stays strictly private to your account.</p>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="fullName">Full Name</label>
+          <input class="form-control" id="fullName" type="text" required minlength="2" placeholder="Aarav Sharma"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input class="form-control" id="email" type="email" required placeholder="aarav@example.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userRole">Profile Type</label>
+            <select class="form-control" id="userRole">
+              <option value="STUDENT">College Student</option>
+              <option value="YOUNG_PROFESSIONAL">Young Professional</option>
+              <option value="FREELANCER">Freelancer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="monthlyIncomeGoal">Monthly Income / Allowance (₹)</label>
+            <input class="form-control" id="monthlyIncomeGoal" type="number" min="0" step="100" value="15000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="monthlyBudgetLimit">Monthly Budget Limit (₹)</label>
+            <input class="form-control" id="monthlyBudgetLimit" type="number" min="0" step="100" value="10000"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password (minimum 8 characters)</label>
+          <input class="form-control" id="password" type="password" required minlength="8" placeholder="Create a strong password"/>
+        </div>
+        <button type="submit" id="registerSubmitBtn" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p style="text-align:center;color:var(--text-secondary);font-size:0.88rem;margin:20px 0 0;">
+        Already have an account? <a href="login.html" style="color:var(--accent-primary);font-weight:700;">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

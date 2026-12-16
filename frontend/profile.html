@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile &amp; Alerts — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div class="grid-2">
+          <!-- Profile Settings -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">User Profile &amp; Goals</h3>
+                <p class="card-subtitle">Manage your account preferences</p>
+              </div>
+              <span class="badge badge-purple" id="profileRoleBadge">STUDENT</span>
+            </div>
+            <form id="profileForm">
+              <div class="form-group">
+                <label class="form-label" for="pFullName">Full Name</label>
+                <input class="form-control" id="pFullName" type="text" required minlength="2"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pEmail">Email Address</label>
+                <input class="form-control" id="pEmail" type="email" disabled/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pRole">Profile Type</label>
+                <select class="form-control" id="pRole">
+                  <option value="STUDENT">College Student</option>
+                  <option value="YOUNG_PROFESSIONAL">Young Professional</option>
+                  <option value="FREELANCER">Freelancer</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="pIncomeGoal">Monthly Income Goal (₹)</label>
+                  <input class="form-control" id="pIncomeGoal" type="number" min="0" step="100"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pBudgetLimit">Monthly Budget Limit (₹)</label>
+                  <input class="form-control" id="pBudgetLimit" type="number" min="0" step="100"/>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Profile</button>
+            </form>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:22px 0;"/>
+
+            <h4 style="margin:0 0 12px;">Change Password</h4>
+            <form id="changePasswordForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="curPassword">Current Password</label>
+                  <input class="form-control" id="curPassword" type="password" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nxtPassword">New Password</label>
+                  <input class="form-control" id="nxtPassword" type="password" minlength="8" required/>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary">Update Password</button>
+            </form>
+          </section>
+
+          <!-- Financial Health Score Deep-Dive + Notification Center -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Financial Health Score Breakdown</h3>
+                  <p class="card-subtitle">Educational wellness score (0–100), not an official credit score</p>
+                </div>
+                <span id="profileScoreBadge" class="badge badge-purple">-- / 100</span>
+              </div>
+              <div id="profileHealthBreakdown" style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem;color:var(--text-secondary);">
+                Loading breakdown...
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Notifications &amp; Alerts</h3>
+                  <p class="card-subtitle">Budgets, unusual spending, milestones, and recurring bills</p>
+                </div>
+                <button id="refreshNotifsBtn" class="btn btn-secondary btn-sm">Refresh Alerts</button>
+              </div>
+              <div id="profileNotifList" style="display:flex;flex-direction:column;gap:10px;">
+                Loading alerts...
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

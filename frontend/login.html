@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
+        <a href="index.html" style="display:flex;align-items:center;gap:10px;">
+          <img src="assets/logo.svg" alt="SpendSense AI" width="36" height="36"/>
+          <div>
+            <div class="brand-title">SpendSense AI</div>
+            <div class="brand-sub">Welcome back</div>
+          </div>
+        </a>
+        <button id="authThemeBtn" class="icon-btn" type="button" title="Toggle theme">☀️</button>
+      </div>
+
+      <h1 style="font-size:1.45rem;margin:0 0 6px;">Sign in to your account</h1>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 22px;">Track your ₹ spending and unlock AI insights.</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" id="email" type="email" required placeholder="you@college.edu" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" type="password" required placeholder="Enter your password" autocomplete="current-password"/>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+          <button type="button" id="openForgotBtn" style="background:none;border:none;color:var(--accent-primary);cursor:pointer;font-size:0.84rem;font-weight:600;">Forgot password?</button>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <p style="text-align:center;color:var(--text-secondary);font-size:0.88rem;margin:20px 0 0;">
+        New to SpendSense AI? <a href="register.html" style="color:var(--accent-primary);font-weight:700;">Create an account</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Forgot / Reset Password Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0;">Reset Your Password</h3>
+        <button type="button" class="icon-btn" id="closeForgotBtn">&times;</button>
+      </div>
+      <div id="forgotStep1">
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0;">Enter your registered email to generate a secure password reset token.</p>
+        <form id="forgotRequestForm">
+          <div class="form-group">
+            <label class="form-label" for="forgotEmail">Registered Email</label>
+            <input class="form-control" id="forgotEmail" type="email" required placeholder="you@example.com"/>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Generate Reset Token</button>
+        </form>
+      </div>
+      <div id="forgotStep2" style="display:none;">
+        <div id="devTokenBox" style="padding:12px;border-radius:10px;background:var(--bg-hover);border:1px solid var(--border-strong);margin-bottom:14px;font-size:0.83rem;"></div>
+        <form id="resetPasswordForm">
+          <div class="form-group">
+            <label class="form-label" for="resetToken">Reset Token</label>
+            <input class="form-control" id="resetToken" type="text" required placeholder="Paste reset token"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPassword">New Password (min 8 chars)</label>
+            <input class="form-control" id="newPassword" type="password" minlength="8" required placeholder="New strong password"/>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

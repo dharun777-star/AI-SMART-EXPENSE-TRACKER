@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpendSense AI — Smart AI-Powered Expense Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .landing-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 6vw; border-bottom: 1px solid var(--border);
+      background: var(--bg-card); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 20;
+    }
+    .hero {
+      padding: 68px 6vw 52px; max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.12; font-weight: 800;
+      letter-spacing: -0.03em; margin: 14px 0 18px;
+    }
+    .grad-text {
+      background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .features-section { padding: 36px 6vw 72px; max-width: 1280px; margin: 0 auto; }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: rgba(139, 92, 246, 0.16); color: #a78bfa; margin-bottom: 12px; font-size: 1.3rem;
+    }
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
+  </style>
+</head>
+<body>
+  <header class="landing-nav">
+    <a href="index.html" style="display:flex;align-items:center;gap:12px;">
+      <img src="assets/logo.svg" alt="SpendSense AI" width="38" height="38"/>
+      <div>
+        <div class="brand-title">SpendSense AI</div>
+        <div class="brand-sub">Intelligent Personal Finance</div>
+      </div>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="landingThemeBtn" class="icon-btn" title="Toggle theme">☀️</button>
+      <a href="login.html" class="btn btn-secondary" id="navLoginBtn">Sign In</a>
+      <a href="register.html" class="btn btn-primary" id="navCtaBtn">Get Started Free</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="badge badge-purple">✨ Built for College Students &amp; Young Professionals</span>
+        <h1>Don't just track money. <span class="grad-text">Let AI understand your spending.</span></h1>
+        <p style="font-size:1.06rem;color:var(--text-secondary);line-height:1.65;max-width:580px;margin-bottom:26px;">
+          SpendSense AI pairs clean Indian Rupee (₹) expense tracking with Gemini-powered financial insights, OCR receipt scanning, subscription leak detection, emotional spending awareness, and effortless group splitting.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a href="register.html" class="btn btn-primary" id="heroStartBtn">Create Free Account →</a>
+          <a href="login.html" class="btn btn-secondary">Sign In to Dashboard</a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:22px;margin-top:28px;color:var(--text-secondary);font-size:0.86rem;">
+          <span>✓ Real-time ₹ Analytics</span>
+          <span>✓ OCR + AI Receipt Scanner</span>
+          <span>✓ Zero Fabricated AI Data</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--border-strong);box-shadow:var(--shadow-glow);padding:26px;">
+        <div class="card-header">
+          <h2 class="card-title">Live Capabilities Preview</h2>
+          <span class="badge badge-success">Full-Stack Ready</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="padding:14px;border-radius:12px;background:var(--bg-hover);border:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.94rem;">🤖 SpendSense AI Assistant</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Ask questions answered strictly from your verified MySQL transactions and budgets.</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:var(--bg-hover);border:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.94rem;">📸 Receipt OCR + Confirmation</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Snap a bill, extract merchant, date, amount &amp; category, then review before saving.</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:var(--bg-hover);border:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.94rem;">🛡️ Explainable Financial Health Score</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Transparent 0–100 habit score based on budget adherence, savings, and consistency.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section">
+      <div style="text-align:center;margin-bottom:32px;">
+        <h2 style="font-size:1.85rem;font-weight:800;margin:0 0 8px;">Everything You Need to Master Your Money</h2>
+        <p style="color:var(--text-secondary);margin:0;">Every dashboard metric, prediction, and alert is computed directly from your own financial records.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card card-hover">
+          <div class="feature-icon">📊</div>
+          <h3 style="margin:0 0 6px;">Smart Expense &amp; Budget Hub</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Track income, ₹ expenses across 8 categories, search/filter history, and monitor monthly budget progress live.</p>
+        </div>
+        <div class="card card-hover">
+          <div class="feature-icon">🔮</div>
+          <h3 style="margin:0 0 6px;">AI Future Expense Predictor</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Forecast end-of-month spending and expected balance with actual-vs-estimated charts and overspending alerts.</p>
+        </div>
+        <div class="card card-hover">
+          <div class="feature-icon">🎯</div>
+          <h3 style="margin:0 0 6px;">Savings Challenges &amp; Goals</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Set target amounts &amp; dates, watch animated progress bars grow, and unlock personalized daily challenges.</p>
+        </div>
+        <div class="card card-hover">
+          <div class="feature-icon">🔁</div>
+          <h3 style="margin:0 0 6px;">Subscription Leak Detector</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Surface recurring charges, calculate monthly cost impact, and confirm or dismiss detected subscriptions.</p>
+        </div>
+        <div class="card card-hover">
+          <div class="feature-icon">💭</div>
+          <h3 style="margin:0 0 6px;">Emotional Spending Insights</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Tag purchases as Need, Want, Emergency, or Impulse and receive supportive, non-judgmental habit guidance.</p>
+        </div>
+        <div class="card card-hover">
+          <div class="feature-icon">🤝</div>
+          <h3 style="margin:0 0 6px;">Group Expense Splitter</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.55;">Split hostel, trip, or dinner bills accurately with minimal-transfer settlements and zero duplicate debts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const themeBtn = document.getElementById('landingThemeBtn');
+    const syncIcon = () => {
+      themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    };
+    syncIcon();
+    themeBtn.onclick = () => { toggleTheme(); syncIcon(); };
+    if (getToken()) {
+      document.getElementById('navLoginBtn').style.display = 'none';
+      document.getElementById('navCtaBtn').textContent = 'Open Dashboard';
+      document.getElementById('navCtaBtn').href = 'dashboard.html';
+      document.getElementById('heroStartBtn').textContent = 'Go to Dashboard →';
+      document.getElementById('heroStartBtn').href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>

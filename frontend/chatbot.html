@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpendSense AI Assistant — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .chat-container {
+      display: flex; flex-direction: column; height: calc(100vh - 160px); min-height: 500px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .chat-bubble {
+      max-width: 78%; padding: 13px 16px; border-radius: 16px; line-height: 1.55; font-size: 0.92rem; white-space: pre-wrap;
+    }
+    .chat-bubble.user {
+      align-self: flex-end; background: var(--accent-gradient); color: #fff; border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.assistant {
+      align-self: flex-start; background: var(--bg-hover); border: 1px solid var(--border-strong); color: var(--text-primary); border-bottom-left-radius: 4px;
+    }
+    .prompt-chips {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border);
+    }
+    .chip-btn {
+      padding: 6px 12px; border-radius: 999px; background: var(--bg-hover); border: 1px solid var(--border);
+      color: var(--text-secondary); font-size: 0.8rem; cursor: pointer; transition: all var(--transition);
+    }
+    .chip-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div class="card chat-container" style="padding:0;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h2 style="margin:0;font-size:1.1rem;">SpendSense AI Assistant</h2>
+              <p style="margin:2px 0 0;font-size:0.8rem;color:var(--text-secondary);">Answers strictly from your verified transactions, budgets &amp; savings goals.</p>
+            </div>
+            <span id="aiModeBadge" class="badge badge-purple">Data-Grounded AI</span>
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-bubble assistant">
+              Hi! I'm <strong>SpendSense AI Assistant</strong>. Ask me anything about your real spending, category totals, budgets, or savings goals — I never invent transaction records or numbers.
+            </div>
+          </div>
+
+          <div class="prompt-chips">
+            <button type="button" class="chip-btn">How much did I spend this month?</button>
+            <button type="button" class="chip-btn">How much did I spend on food?</button>
+            <button type="button" class="chip-btn">Which category has the highest expenses?</button>
+            <button type="button" class="chip-btn">Can I save ₹1,000 this month?</button>
+            <button type="button" class="chip-btn">How can I reduce unnecessary spending?</button>
+            <button type="button" class="chip-btn">What is my remaining budget?</button>
+          </div>
+
+          <form id="chatForm" style="display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);background:var(--bg-elevated);">
+            <input class="form-control" id="chatInput" type="text" required placeholder="Ask SpendSense AI Assistant about your finances..." autocomplete="off"/>
+            <button type="submit" id="chatSendBtn" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>

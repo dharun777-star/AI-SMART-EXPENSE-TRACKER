@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transactions — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+          <div>
+            <h2 style="margin:0;">Smart Expense &amp; Income History</h2>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;">Search, filter, edit, and understand your emotional spending patterns.</p>
+          </div>
+          <button id="addTxBtn" class="btn btn-primary">+ Add Transaction</button>
+        </div>
+
+        <!-- Filters -->
+        <section class="card" style="margin-bottom:20px;">
+          <div class="grid-4" style="gap:12px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filterKeyword">Search</label>
+              <input class="form-control" id="filterKeyword" type="text" placeholder="Merchant, note, category..."/>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filterCategory">Category</label>
+              <select class="form-control" id="filterCategory">
+                <option value="">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+                <option value="Salary / Allowance">Salary / Allowance</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filterStartDate">From Date</label>
+              <input class="form-control" id="filterStartDate" type="date"/>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filterEndDate">To Date</label>
+              <input class="form-control" id="filterEndDate" type="date"/>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select class="form-control" id="filterType" style="width:auto;padding:7px 12px;">
+                <option value="">All Types</option>
+                <option value="EXPENSE">Expenses Only</option>
+                <option value="INCOME">Income Only</option>
+              </select>
+              <button id="clearFiltersBtn" class="btn btn-secondary btn-sm">Reset Filters</button>
+            </div>
+            <div id="txCountSummary" style="font-size:0.85rem;color:var(--text-secondary);"></div>
+          </div>
+        </section>
+
+        <!-- Emotional Spending Detector Insights -->
+        <section class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">💭 Emotional Spending Detector</h3>
+              <p class="card-subtitle">Supportive reflection on why purchases happen</p>
+            </div>
+            <span id="emotionHighlightBadge" class="badge badge-purple">Insights</span>
+          </div>
+          <div id="emotionInsightsBody" style="font-size:0.9rem;color:var(--text-secondary);">Loading emotional spending insights...</div>
+        </section>
+
+        <!-- Transactions Table -->
+        <section class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Merchant / Description</th>
+                  <th>Reason</th>
+                  <th>Type</th>
+                  <th style="text-align:right;">Amount</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <tr><td colspan="7"><div class="skeleton" style="height:40px;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="txModalTitle" style="margin:0;">Add Transaction</h3>
+        <button type="button" class="icon-btn" id="closeTxModalBtn">&times;</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="editTxId"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="mType">Type</label>
+            <select class="form-control" id="mType" required>
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mAmount">Amount (₹)</label>
+            <input class="form-control" id="mAmount" type="number" min="0.01" step="0.01" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="mCategory">Category</label>
+            <select class="form-control" id="mCategory" required>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Bills">Bills</option>
+              <option value="Other">Other</option>
+              <option value="Salary / Allowance">Salary / Allowance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mDate">Date</label>
+            <input class="form-control" id="mDate" type="date" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mMerchant">Merchant / Source</label>
+          <input class="form-control" id="mMerchant" type="text" maxlength="120" placeholder="e.g. Swiggy, Flipkart, Internship"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mDescription">Description</label>
+          <input class="form-control" id="mDescription" type="text" maxlength="255" placeholder="Details about this transaction"/>
+        </div>
+        <div class="form-group" id="mEmotionWrap">
+          <label class="form-label" for="mEmotion">Why did you make this purchase? (Optional)</label>
+          <select class="form-control" id="mEmotion">
+            <option value="">Not specified</option>
+            <option value="NEED">Need</option>
+            <option value="WANT">Want</option>
+            <option value="EMERGENCY">Emergency</option>
+            <option value="IMPULSE">Impulse purchase</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+          <input type="checkbox" id="mRecurring"/> Recurring / subscription charge
+        </label>
+        <button type="submit" id="saveTxBtn" class="btn btn-primary" style="width:100%;">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/transactions.js"></script>
+</body>
+</html>

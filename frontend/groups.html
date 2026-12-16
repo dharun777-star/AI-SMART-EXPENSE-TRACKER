@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Group Expense Splitter — SpendSense AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+          <div>
+            <h2 style="margin:0;">Group Expense Splitter</h2>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;">Split shared bills fairly and see simplified who-owes-whom settlements.</p>
+          </div>
+          <button id="openGroupModalBtn" class="btn btn-primary">+ Create Group</button>
+        </div>
+
+        <div class="grid-main-aside">
+          <!-- Left: Group Selector + Expenses -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card">
+              <div class="card-header">
+                <h3 class="card-title">Your Groups</h3>
+                <span id="groupCountBadge" class="badge badge-info">0 groups</span>
+              </div>
+              <div id="groupsList" style="display:flex;flex-wrap:wrap;gap:10px;">
+                <div style="color:var(--text-secondary);font-size:0.88rem;">Loading groups...</div>
+              </div>
+            </section>
+
+            <section class="card" id="groupDetailCard" style="display:none;">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" id="selectedGroupName">Group</h3>
+                  <p class="card-subtitle" id="selectedGroupDesc"></p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="openMemberModalBtn" class="btn btn-secondary btn-sm">+ Add Member</button>
+                  <button id="openGroupExpenseBtn" class="btn btn-primary btn-sm">+ Add Shared Expense</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:16px;">
+                <div class="form-label" style="margin-bottom:6px;">Members</div>
+                <div id="groupMembersChips" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Expense</th>
+                      <th>Paid By</th>
+                      <th>Split Among</th>
+                      <th style="text-align:right;">Total / Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="groupExpensesBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right: Simplified Settlements -->
+          <section class="card" style="align-self:start;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Who Owes Whom</h3>
+                <p class="card-subtitle">Minimal-transfer settlements (no duplicates)</p>
+              </div>
+            </div>
+            <div id="settlementsBox" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="empty-state" style="padding:20px 10px;">
+                Select or create a group to calculate balances.
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-backdrop" id="groupModal">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 style="margin:0;">Create Shared Group</h3>
+        <button type="button" class="icon-btn" id="closeGroupModalBtn">&times;</button>
+      </div>
+      <form id="groupForm">
+        <div class="form-group">
+          <label class="form-label" for="grpName">Group Name</label>
+          <input class="form-control" id="grpName" type="text" required placeholder="e.g. Goa Trip, Flat 402"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="grpDesc">Description</label>
+          <input class="form-control" id="grpDesc" type="text" placeholder="Optional group description"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="grpInitialMembers">Initial Members (comma-separated, you are added automatically)</label>
+          <input class="form-control" id="grpInitialMembers" type="text" placeholder="Rohan, Priya, Ananya"/>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal-dialog" style="max-width:400px;">
+      <div class="modal-header">
+        <h3 style="margin:0;">Add Group Member</h3>
+        <button type="button" class="icon-btn" id="closeMemberModalBtn">&times;</button>
+      </div>
+      <form id="memberForm">
+        <div class="form-group">
+          <label class="form-label" for="memName">Member Name</label>
+          <input class="form-control" id="memName" type="text" required placeholder="e.g. Kabir"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="memEmail">Email (Optional)</label>
+          <input class="form-control" id="memEmail" type="email" placeholder="kabir@example.com"/>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add Member</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Group Expense Modal -->
+  <div class="modal-backdrop" id="groupExpenseModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0;">Record Shared Expense</h3>
+        <button type="button" class="icon-btn" id="closeGroupExpenseBtn">&times;</button>
+      </div>
+      <form id="groupExpenseForm">
+        <div class="form-group">
+          <label class="form-label" for="geTitle">Expense Title</label>
+          <input class="form-control" id="geTitle" type="text" required placeholder="e.g. Dinner, Cab, Groceries"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="geAmount">Total Amount (₹)</label>
+            <input class="form-control" id="geAmount" type="number" min="0.01" step="0.01" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="geDate">Date</label>
+            <input class="form-control" id="geDate" type="date" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="gePaidBy">Who Paid?</label>
+          <select class="form-control" id="gePaidBy" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Split Among Participants</label>
+          <div id="geParticipantsList" style="display:flex;flex-wrap:wrap;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-input);"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Shared Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/groups.js"></script>
+</body>
+</html>
