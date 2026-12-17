@@ -109,6 +109,16 @@ Then open your browser to:
 
 ---
 
+## Deploying to Vercel (Frontend) + Cloud Host (Backend)
+
+The repository includes a root [vercel.json](vercel.json) (`"outputDirectory": "frontend"`) so Vercel serves `frontend/index.html` and all pages without a `404: NOT_FOUND` error.
+
+Because Vercel hosts the static frontend while **Java Spring Boot + MySQL** run separately (e.g. on **Render**, **Railway**, **Fly.io**, or a VPS):
+1. Deploy `backend/` with your `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `GEMINI_API_KEY`, and `CORS_ALLOWED_ORIGINS=https://your-app.vercel.app` (or `https://*.vercel.app`).
+2. Open your Vercel URL once with `?api=https://your-backend-domain/api` (saved automatically in browser storage), or add a proxy rewrite in `vercel.json` forwarding `/api/(.*)` to your backend URL.
+
+---
+
 ## 4. Running Automated Tests
 
 The test suite uses Spring Boot MockMvc + Spring Security Test + H2 (in MySQL compatibility mode) to verify authentication, per-user isolation, CRUD, receipt scanning confirmation, AI grounding, savings/budgets, subscriptions, emotional insights, group splitting math, health score, and notifications:

@@ -1,16 +1,33 @@
 // SpendSense AI - Core API, Formatting, Auth & Theme Utilities
+const STORAGE_KEYS = {
+  TOKEN: 'spendsense_token',
+  USER: 'spendsense_user',
+  THEME: 'spendsense_theme',
+  API_BASE: 'spendsense_api_base'
+};
+
 const API_BASE = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const queryApi = params.get('api');
+  if (queryApi && /^https?:\/\//i.test(queryApi.trim())) {
+    const cleaned = queryApi.trim().replace(/\/+$/, '');
+    localStorage.setItem(STORAGE_KEYS.API_BASE, cleaned);
+    return cleaned;
+  }
+
+  const metaApi = document.querySelector('meta[name="spendsense-api-base"]')?.content?.trim();
+  if (metaApi) return metaApi.replace(/\/+$/, '');
+
+  const savedApi = localStorage.getItem(STORAGE_KEYS.API_BASE);
+  if (savedApi && /^https?:\/\//i.test(savedApi)) {
+    return savedApi.replace(/\/+$/, '');
+  }
+
   if (window.location.port === '8080' || window.location.protocol === 'https:') {
     return '/api';
   }
   return 'http://localhost:8080/api';
 })();
-
-const STORAGE_KEYS = {
-  TOKEN: 'spendsense_token',
-  USER: 'spendsense_user',
-  THEME: 'spendsense_theme'
-};
 
 function getToken() {
   return localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -141,6 +158,9 @@ async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     let msg = data?.message || `Request failed (${response.status})`;
+    if (response.status === 404 && API_BASE === '/api' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+      msg = 'Backend API not connected. Deploy the Spring Boot backend (Render/Railway) and open this site once with ?api=https://your-backend-url/api.';
+    }
     if (data?.validationErrors) {
       const firstErr = Object.values(data.validationErrors)[0];
       if (firstErr) msg = firstErr;
